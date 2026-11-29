@@ -1,3 +1,9 @@
+# Proxy ambientale 0.11.2 — potatura e/o abbattimento
+
+Applicare **0014_tree_pruning_type.sql prima del deploy**. Il tipo `pruning_or_decrement` è ammesso negli eventi, nelle revisioni e nelle divisioni amministrative. I parser riconoscono le indicazioni esplicite di potatura e abbattimento, senza attribuire quantità certe agli abbattimenti. La migrazione conserva identificativi, coordinate, revisioni e divisioni e riclassifica soltanto i record automatici del calendario con entrambe le indicazioni; le decisioni manuali restano intatte.
+
+Verificata su copia del database: 339 eventi conservati, 9 record automatici riclassificati. Migrazione remota applicata e Worker 0.11.2 distribuito il 29 novembre 2026. Suite di 36 test superata, inclusi modifica/divisione del nuovo tipo e conservazione dei dati nella migrazione.
+
 # Proxy ambientale 0.11.1 — avvisi neve e ghiaccio
 
 `GET /v1/weather/snow-alerts` legge esclusivamente il [feed Atom pubblico italiano MeteoAlarm](https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-italy), senza token o nuovi secret. Restituisce fonte, aggiornamento, indicatore di feed oltre 6 ore e avvisi ufficiali neve/ghiaccio non scaduti, in corso o futuri, con area regionale, livello e validità. Non comprende valanghe. Gli errori restituiscono HTTP 502, senza simulare assenza di allerta.

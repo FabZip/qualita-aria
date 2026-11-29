@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.14] — Potatura e/o abbattimento
+
+- Nuovo tipo di evento arboreo, disponibile anche nelle modifiche e divisioni amministrative, con icona ambra.
+- Gli interventi misti restano distinti dagli abbattimenti certi nei conteggi.
+- Aggiornati importazione automatica e database, conservando le revisioni manuali.
+
+App **1.1.14 build 145**, rilasciata il **29 novembre 2026**. Worker ambientale **0.11.2**.
+
 ## [1.1.13] — Previsioni orarie prima del radar
 
 - Le previsioni delle prossime 24 ore precedono la mappa radar; le previsioni a sette giorni rimangono sotto la mappa.

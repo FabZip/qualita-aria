@@ -1749,7 +1749,7 @@ function treeMixedScopes(html){
   for(const text of paragraphs){
     const planting=/piantum|mess[aei]\s+a dimora|nuov[ei]\s+alber/i.test(text);
     const cut=/abbattiment|alber[oi]\s+abbattut/i.test(text);
-    const explicit=planting&&cut?'unknown':planting?'planting':cut?'decrement':null;
+    const explicit=planting&&cut?'unknown':planting?'planting':cut?(/potatur/i.test(text)?'pruning_or_decrement':'decrement'):null;
     if(!explicit&&!scopes.length)continue;
     if(explicit&&explicit!==scopes.at(-1)?.eventType)scopes.push({eventType:explicit,parts:[]});
     scopes.at(-1).parts.push(text)
@@ -1759,11 +1759,11 @@ function treeMixedScopes(html){
     const locations=treeMixedLocations(text);
     const list=scope.parts.filter(part=>/^(?:Via|Viale|Piazza|Piazzale|Parco|Villa|Largo)\s/i.test(part));
     const counts=list.map(part=>part.match(/\((\d+)\)\s*:/)?.[1]);
-    const quantity=scope.eventType==='unknown'?null:list.length
+    const quantity=['unknown','pruning_or_decrement'].includes(scope.eventType)?null:list.length
       ?counts.every(value=>value!==undefined)?counts.reduce((sum,value)=>sum+Number(value),0):null
       :treeQuantity(text);
     return{...scope,text,locations,quantity}
-  }).sort((a,b)=>['decrement','planting','unknown'].indexOf(a.eventType)-['decrement','planting','unknown'].indexOf(b.eventType))
+  }).sort((a,b)=>['decrement','pruning_or_decrement','planting','unknown'].indexOf(a.eventType)-['decrement','pruning_or_decrement','planting','unknown'].indexOf(b.eventType))
 }
 
 function classifyTreePage(html,url,city='roma'){
@@ -1775,7 +1775,7 @@ function classifyTreePage(html,url,city='roma'){
   const fallbackEventDate=treeExecutionDate(text,published,false);
   const hasPlanting=/piantum|mess[aei]\s+a dimora|nuov[ei]\s+alber/i.test(text);
   const hasCut=/abbattiment|alber[oi]\s+abbattut/i.test(text);
-  const eventType=hasPlanting&&!hasCut?'planting':hasCut&&!hasPlanting?'decrement':'unknown';
+  const eventType=hasPlanting&&!hasCut?'planting':hasCut&&!hasPlanting?(/potatur/i.test(text)?'pruning_or_decrement':'decrement'):'unknown';
   const mixed=hasPlanting&&hasCut;
   if(eventType==='unknown'&&!mixed)return null;
   const locationBlocks=treeLocationBlocks(text);
@@ -1800,7 +1800,7 @@ function classifyTreePage(html,url,city='roma'){
     const documentedScope=structuredNotice&&locations.length>=1&&scopeType!=='unknown';
     const completed=!mixed&&!planned&&executed&&documentedScope;
     const status=planned?'planned':completed?(scopeType==='decrement'?'emergency_completed':'completed'):'reported';
-    const quantity=mixed?detectedQuantity:documentedScope||!structuredNotice?detectedQuantity:null;
+    const quantity=scopeType==='pruning_or_decrement'?null:mixed?detectedQuantity:documentedScope||!structuredNotice?detectedQuantity:null;
     const validation=completed&&Number.isFinite(quantity)?'automatic_confirmed':'automatic_pending';
     typeCounts[scopeType]=(typeCounts[scopeType]||0)+1;
     const suffix=mixed?`${scopeType}${typeCounts[scopeType]>1?`-${typeCounts[scopeType]}`:''}`:String(index+1);
@@ -1846,7 +1846,7 @@ async function parseTreeCalendar(html,url,municipality,now=new Date()){
     }
     // Import active and upcoming work, retaining the actual cross-year interval.
     if(eventEndDate<today||(eventDate||eventEndDate)>`${year}-12-31`){diagnostic.skippedPast++;continue}
-    const eventType=planting&&!cut?'planting':cut&&!planting&&!/eventual|e\s*\/\s*o/i.test(type)?'decrement':'unknown';
+    const eventType=planting&&!cut?'planting':cut&&!planting&&/potatur/i.test(type)?'pruning_or_decrement':cut&&!planting&&!/eventual|e\s*\/\s*o/i.test(type)?'decrement':'unknown';
     const links=[...cells[3].matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(match=>{
       try{const target=new URL(match[1].replace(/&amp;/g,'&'),url);return target.origin===TREE_SOURCE_ORIGIN?target.href:null}catch{return null}
     }).filter(Boolean);
@@ -1857,7 +1857,7 @@ async function parseTreeCalendar(html,url,municipality,now=new Date()){
     events.push({sourceKey:`roma-calendar-${municipality}-${hash}`,city:'roma',year:Number((eventDate||eventEndDate).slice(0,4)),
       eventDate:eventDate||null,eventEndDate,sourceKind:'calendar',calendarUrl:url,
       locations,locationName:locations[0]||'Roma',district:`Municipio ${municipality}`,
-      eventType,quantity:eventType==='unknown'?null:treeQuantity(type),status:'planned',validation:'automatic_pending',
+      eventType,quantity:['unknown','pruning_or_decrement'].includes(eventType)?null:treeQuantity(type),status:'planned',validation:'automatic_pending',
       title:`Municipio ${municipality}: ${type} · ${address}`,sourceUrl,sourcePublishedAt:null,
       rawExcerpt:`Periodo lavori: ${dateText}\nLocalità: ${address}\nIntervento: ${type}\nAtto: ${act}`.slice(0,5000)})
   }
@@ -2428,7 +2428,7 @@ async function reviewTreeLocationReport(request,env,cors){
     if(eventDate&&/^\d{4}-\d{2}-\d{2}$/.test(eventDate)&&(!validDate(eventDate)||Number(eventDate.slice(0,4))!==year))return badRequest('Data lavori e anno non coerenti',cors);
     try{if(!['https:','http:'].includes(new URL(sourceUrl).protocol))throw new Error()}catch{return badRequest('URL della fonte non valido',cors)}
     if(!title||!locations.length)return badRequest('Titolo e almeno una località sono obbligatori',cors);
-    if(!['planting','decrement','unknown'].includes(eventType))return badRequest('Tipo evento non valido',cors);
+    if(!['planting','decrement','pruning_or_decrement','unknown'].includes(eventType))return badRequest('Tipo evento non valido',cors);
     if(!['completed','emergency_completed','planned','reported','unknown'].includes(eventStatus))return badRequest('Stato evento non valido',cors);
     if(quantity!==null&&(!Number.isInteger(quantity)||quantity<0))return badRequest('Quantità non valida',cors);
     const previousLocations=JSON.parse(report.event_locations_json||'null')||[report.event_location_name];
@@ -2479,7 +2479,7 @@ function validateAdminTreeEvent(body,original={},allowEmptyLocations=false){
   if(!['roma','guidonia-montecelio'].includes(city))throw new Error('Comune non supportato');
   if(!Number.isInteger(year)||year<2013||year>new Date().getUTCFullYear())throw new Error('Anno non valido');
   if((!allowEmptyLocations&&!locations.length)||locations.length>100||locations.some(value=>value.length>300))throw new Error('Inserire da 1 a 100 località, massimo 300 caratteri ciascuna');
-  if(!['planting','decrement','unknown'].includes(eventType))throw new Error('Tipo evento non valido');
+  if(!['planting','decrement','pruning_or_decrement','unknown'].includes(eventType))throw new Error('Tipo evento non valido');
   if(!['completed','emergency_completed','planned','reported','unknown'].includes(status))throw new Error('Stato evento non valido');
   if(quantity!==null&&(!Number.isSafeInteger(quantity)||quantity<0))throw new Error('Quantità non valida');
   if(eventDate&&(eventDate.length>80||(/^\d{4}-\d{2}-\d{2}$/.test(eventDate)&&(!validDate(eventDate)||Number(eventDate.slice(0,4))!==year))))throw new Error('Data lavori e anno non coerenti');
@@ -2581,7 +2581,7 @@ async function reviewTreeEvent(request,env,cors){
   if(!sourceKey)return badRequest('sourceKey obbligatorio',cors);
   if(!['manual_confirmed','manual_rejected'].includes(validation))return badRequest('validation non valida',cors);
   if(!['completed','emergency_completed','planned','reported','unknown'].includes(status))return badRequest('status non valido',cors);
-  if(!['planting','decrement','unknown'].includes(eventType))return badRequest('eventType non valido',cors);
+  if(!['planting','decrement','pruning_or_decrement','unknown'].includes(eventType))return badRequest('eventType non valido',cors);
   if(quantity!==null&&(!Number.isInteger(quantity)||quantity<0))return badRequest('quantity non valida',cors);
   const excluded=await env.TREE_DB.prepare("SELECT source_key FROM tree_events WHERE source_key=? AND validation='manual_rejected'").bind(sourceKey).first();
   if(excluded)return json({error:'Evento già rimosso o suddiviso'},409,{...cors,'Cache-Control':'no-store'});
@@ -2714,7 +2714,7 @@ export default{
       return json({
         ok:true,
         service:'qualita-aria-temperature-proxy',
-        version:'0.11.1',
+        version:'0.11.2',
         era5Land:true,
         observedStations:true,
         arpaLazioPhysical:true,

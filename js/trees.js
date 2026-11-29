@@ -285,7 +285,7 @@
   }
 
   function documentedPopupHtml(event,locationIndex=0){
-    const type=event.eventType==='planting'?'Piantumazione':event.eventType==='decrement'?'Abbattimento':'Evento arboreo';
+    const type=event.eventType==='planting'?'Piantumazione':event.eventType==='decrement'?'Abbattimento':event.eventType==='pruning_or_decrement'?'Potatura e/o abbattimento':'Da verificare';
     const multilocation=Array.isArray(event.markerCoordinates)&&event.markerCoordinates.length>1;
     const quantity=Number.isFinite(event.quantity)?`${fmt(event.quantity)} alberi`:'quantità non specificata';
     const precision=event.locationPrecision==='district'?'Posizione indicativa nell’area di competenza':'Posizione ricavata dall’indirizzo documentato';
@@ -309,12 +309,12 @@
         const documentedLocationIndex=event.markerLocationIndexes?.[locationIndex]??locationIndex;
         const el=document.createElement('button');
         el.type='button';
-        el.className=`tree-event-marker ${event.eventType==='planting'?'is-planted':event.eventType==='decrement'?'is-cut':'is-unknown'} ${event.status==='planned'?'is-planned':''}`;
+        el.className=`tree-event-marker ${event.eventType==='planting'?'is-planted':event.eventType==='decrement'?'is-cut':event.eventType==='pruning_or_decrement'?'is-pruning':'is-unknown'} ${event.status==='planned'?'is-planned':''}`;
         el.dataset.treeMarkerId=String(event.id);
         el.style.width=`${size}px`;
         el.style.height=`${Math.round(size*1.18)}px`;
         el.innerHTML=iconSvg({...event,id:`${event.id}-${locationIndex}`});
-        el.setAttribute('aria-label',`${event.eventType==='planting'?'Piantumazione':event.eventType==='decrement'?'Abbattimento':'Tipo da verificare'}: ${event.locationName}, località ${locationIndex+1} di ${markerCoordinates.length}, ${Number.isFinite(event.quantity)?fmt(event.quantity):'quantità non specificata'} alberi complessivi`);
+        el.setAttribute('aria-label',`${event.eventType==='planting'?'Piantumazione':event.eventType==='decrement'?'Abbattimento':event.eventType==='pruning_or_decrement'?'Potatura e/o abbattimento':'Da verificare'}: ${event.locationName}, località ${locationIndex+1} di ${markerCoordinates.length}, ${Number.isFinite(event.quantity)?fmt(event.quantity):'quantità non specificata'} alberi complessivi`);
         const marker=new maplibregl.Marker({element:el,anchor:'bottom'})
           .setLngLat(coordinates)
           .setPopup(new maplibregl.Popup({offset:Math.ceil(size*.65)}).setHTML(documentedPopupHtml(event,documentedLocationIndex)))

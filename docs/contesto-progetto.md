@@ -16,15 +16,19 @@ Ultima release preparata durante lo sviluppo descritto in questo documento:
 
 | Componente | Versione |
 | --- | --- |
-| Applicazione | `1.1.13` |
-| Build | `144` |
+| Applicazione | `1.1.14` |
+| Build | `145` |
 | Proxy EEA | `0.2.2` |
-| Worker ambientale | `0.11.1` |
+| Worker ambientale | `0.11.2` |
 | Proxy OpenAQ | `0.4.3` |
 | Dataset arboreo consolidato | `22` |
-| Ultima migrazione D1 prevista | `0013_tree_calendar_intervals.sql` |
+| Ultima migrazione D1 prevista | `0014_tree_pruning_type.sql` |
 
 La release frontend `0.7.28` è su `main` al commit `458e3ba`. L'8 novembre 2026 il Worker ambientale è `0.9.14`; il proxy EEA è aggiornato a `0.2.2` e i dati reali sono nuovamente disponibili. Il solo deploy `0.2.1` non risolveva il 403. Nessuna nuova migrazione D1 né rotazione dei secret applicativi. L'autenticazione Cloudflare dell'ambiente è stata configurata e verificata sull'account `f01ba9ed83503fc3833bf1c7f0f5e9e6`, senza esporre le credenziali.
+
+### 1.1.14 — Tipi di evento arboreo
+
+Tipi disponibili: **Piantumazione**, **Abbattimento**, **Potatura e/o abbattimento**, **Da verificare**. Il nuovo valore interno `pruning_or_decrement` compare anche nelle divisioni amministrative, nelle mappe e nel diario, con icona ambra. Le quantità miste non entrano nei totali degli abbattimenti certi. Gli importatori riconoscono le indicazioni esplicite di potatura e abbattimento; la migrazione 0014 estende il vincolo D1 e riclassifica soltanto i record automatici del calendario con entrambe le indicazioni. Identità, coordinate, divisioni, esclusioni e revisioni manuali sono conservate. App **1.1.14 build 145**, Worker **0.11.2**. Migrazione remota applicata e Worker distribuito il 29 novembre 2026; 339 eventi conservati, 9 riclassificati. Suite di 36 test superata e nuovo tipo verificato nella mappa del browser.
 
 ### 1.1.13 — Ordine della pagina Meteo
 

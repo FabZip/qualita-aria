@@ -22,7 +22,7 @@ assert.equal(parsed.events.length,4);assert.equal(parsed.diagnostic.invalidDates
 const [planting,cut,conditional,endOnly]=parsed.events;
 assert.deepEqual(Array.from(planting.locations),['Piazza Albania','Via Roma','Viale Aventino']);
 assert.equal(planting.eventEndDate,'2027-03-31');assert.equal(planting.sourcePublishedAt,null);assert.equal(planting.quantity,null);
-assert.equal(cut.quantity,2);assert.equal(cut.eventDate,'2026-11-23');assert.equal(conditional.eventType,'unknown');assert.equal(conditional.quantity,null);
+assert.equal(cut.quantity,2);assert.equal(cut.eventDate,'2026-11-23');assert.equal(conditional.eventType,'pruning_or_decrement');assert.equal(conditional.quantity,null);
 assert.equal(endOnly.eventDate,null);assert.equal(endOnly.locations.length,0);
 assert.equal(planting.calendarUrl,url);assert.equal(planting.sourceUrl,`${origin}/ordinanza-1.pdf`);
 const extended=await c.parseTreeCalendar(upcoming+active.replace('31.03.2027','30.04.2027'),url,1);

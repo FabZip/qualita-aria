@@ -96,4 +96,14 @@ assert.equal((await call({sourceKey:'empty-delete',action:'delete_event',expecte
 assert.equal(row('empty-delete').validation,'manual_rejected');
 // The same correction also applies to incomplete events imported from the local catalog.
 assert.equal((await call({sourceKey:'empty-local',action:'split_event',original:{...original,locations:[]},parts:[part({locations:['Piazza San Saturnino']}),part({locations:['Via Avigliana']})]})).status,200);
+
+
+// The explicit mixed-work type survives editing and splitting without becoming a cut.
+const pruning=part({eventType:'pruning_or_decrement',quantity:3});
+assert.equal((await call({sourceKey:'pruning-test',action:'update_event',original:pruning,...pruning})).status,200);
+assert.equal(row('pruning-test').event_type,'pruning_or_decrement');
+const pruneSplit=await call({sourceKey:'pruning-test',action:'split_event',expectedUpdatedAt:row('pruning-test').updated_at,parts:[pruning,part({eventType:'unknown'})]});
+assert.equal(pruneSplit.status,200);
+assert.equal(row((await pruneSplit.json()).children[0]).event_type,'pruning_or_decrement');
+
 database.close();console.log('worker-tree-admin: ok');
