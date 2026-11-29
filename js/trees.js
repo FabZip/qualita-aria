@@ -488,6 +488,8 @@
       .map(event=>({...event,source:{publisher:`${city.source?.publisher||city.name} · aggiornamento automatico`,url:event.sourceUrl}}));
     const documentedEvents=sortEventsNewestFirst(prepareDocumentedPaths([...enrichedLocal,...remoteDocumented]));
     const completed=documentedEvents.filter(event=>
+      // Only explicitly classified planting/cutting events can contribute to totals.
+      ['planting','decrement'].includes(event.eventType)&&
       ['completed','emergency_completed'].includes(event.status)&&
       Number.isFinite(event.quantity)&&
       !['automatic_pending','manual_rejected'].includes(event.validation)

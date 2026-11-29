@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.15] — Conteggi arborei per tipo esplicito
+
+- I totali degli eventi documentati ammettono soltanto Piantumazione e Abbattimento; potature/abbattimenti misti, tipi sconosciuti o mancanti restano esclusi anche con quantità nota e conferma manuale.
+- Test di regressione sulla riclassificazione di un abbattimento e sui tipi esclusi.
+
+App **1.1.15 build 146**, rilasciata il **29 novembre 2026**. Backend invariato.
+
 ## [1.1.14] — Potatura e/o abbattimento
 
 - Nuovo tipo di evento arboreo, disponibile anche nelle modifiche e divisioni amministrative, con icona ambra.

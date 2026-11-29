@@ -16,8 +16,8 @@ Ultima release preparata durante lo sviluppo descritto in questo documento:
 
 | Componente | Versione |
 | --- | --- |
-| Applicazione | `1.1.14` |
-| Build | `145` |
+| Applicazione | `1.1.15` |
+| Build | `146` |
 | Proxy EEA | `0.2.2` |
 | Worker ambientale | `0.11.2` |
 | Proxy OpenAQ | `0.4.3` |
@@ -25,6 +25,10 @@ Ultima release preparata durante lo sviluppo descritto in questo documento:
 | Ultima migrazione D1 prevista | `0014_tree_pruning_type.sql` |
 
 La release frontend `0.7.28` è su `main` al commit `458e3ba`. L'8 novembre 2026 il Worker ambientale è `0.9.14`; il proxy EEA è aggiornato a `0.2.2` e i dati reali sono nuovamente disponibili. Il solo deploy `0.2.1` non risolveva il 403. Nessuna nuova migrazione D1 né rotazione dei secret applicativi. L'autenticazione Cloudflare dell'ambiente è stata configurata e verificata sull'account `f01ba9ed83503fc3833bf1c7f0f5e9e6`, senza esporre le credenziali.
+
+### 1.1.15 — Conteggi per classificazione esplicita
+
+I totali degli eventi documentati ammettono soltanto i tipi `planting` e `decrement`. Gli abbattimenti sommano esclusivamente `decrement`, con quantità nota, stato eseguito e validazione ammessa. Tipi misti, sconosciuti e mancanti sono esclusi; il passaggio manuale da Abbattimento a Potatura e/o abbattimento rimuove la quantità dal totale. Test di regressione dedicati. App **1.1.15 build 146**, nessuna migrazione o modifica Worker.
 
 ### 1.1.14 — Tipi di evento arboreo
 

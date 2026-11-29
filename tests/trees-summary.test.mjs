@@ -140,3 +140,19 @@ assert.equal(api.dateLabel({dateType:'interval',eventDate:null,eventEndDate:'202
 const calendarRows=await(await treeStats([{id:'dynamic-calendar-test',sourceKey:'calendar-test',year:'2026',date:'2026-11-23',eventDate:'2026-11-23',eventEndDate:'2027-03-31',sourceKind:'calendar',dateType:'interval',eventType:'planting',status:'planned',quantity:200,locations:[],locationName:'Roma',sourceUrl:'https://example.test/calendar',validation:'automatic_pending'}])).rows('roma','2026');
 assert.ok(calendarRows.documentedEvents.some(e=>e.sourceKey==='calendar-test'));
 assert.equal(calendarRows.documentedSummary.plantings,(await api.rows('roma','2026')).documentedSummary.plantings,'Planned calendar quantities never count as completed');
+
+// Mixed/unknown types never enter cutting totals, even when confirmed and quantified.
+const baseline=await(await treeStats()).rows('roma','2026');
+for(const eventType of ['pruning_or_decrement','unknown','pruning',undefined]){
+ const event={...confirmed,id:'dynamic-type-check',sourceKey:'type-check',eventType,quantity:900,status:'completed',validation:'manual_confirmed'};
+ const result=await(await treeStats([event])).rows('roma','2026');
+ assert.equal(result.documentedSummary.decrements,baseline.documentedSummary.decrements);
+ assert.equal(result.documentedSummary.plantings,baseline.documentedSummary.plantings);
+ assert.ok(result.documentedEvents.some(e=>e.sourceKey==='type-check'));
+}
+const cut={...confirmed,id:'dynamic-type-check',sourceKey:'type-check',eventType:'decrement',quantity:7,status:'completed',validation:'manual_confirmed'};
+assert.equal((await(await treeStats([cut])).rows('roma','2026')).documentedSummary.decrements,baseline.documentedSummary.decrements+7);
+// Reclassifying a local cut removes its quantity from the total immediately.
+const localCut=treeCatalog.cities.roma.documentedEvents.find(e=>String(e.year)==='2026'&&e.eventType==='decrement'&&e.status==='emergency_completed');
+const changed={...localCut,id:`dynamic-${localCut.id}`,sourceKey:localCut.id,eventType:'pruning_or_decrement',validation:'manual_confirmed'};
+assert.equal((await(await treeStats([changed])).rows('roma','2026')).documentedSummary.decrements,baseline.documentedSummary.decrements-localCut.quantity);
